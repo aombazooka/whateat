@@ -1,0 +1,192 @@
+{
+  "name": "WhatEat - LINE OA",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "whateat-line",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook-line",
+      "name": "LINE Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 400]
+    },
+    {
+      "parameters": {
+        "jsCode": "// แกะ event แรกจาก LINE webhook + แยกแยะ intent\nconst body = $input.first().json.body || $input.first().json;\nconst ev = (body.events && body.events[0]) || {};\nconst replyToken = ev.replyToken || '';\nconst userId = ev.source?.userId || 'unknown';\nconst msg = ev.message || {};\nlet intent = 'log', text = (msg.text || '').trim();\nlet lat = null, lng = null;\n\nif (msg.type === 'location') {\n  // ส่งตำแหน่งมา -> สุ่มเมนู + แนะนำร้านใกล้ ๆ\n  intent = 'random';\n  lat = msg.latitude;\n  lng = msg.longitude;\n} else if (msg.type === 'image') {\n  intent = 'image';\n} else if (text.startsWith('#ขอสูตร')) {\n  intent = 'chef';\n  text = text.replace('#ขอสูตร', '').trim();\n} else if (['สุ่มเมนู','สุ่ม','🎲','มื้อนี้กินอะไรดี'].includes(text)) {\n  intent = 'random';\n} else if (['สถิติ','สรุป','📊','ดูสถิติ'].includes(text)) {\n  intent = 'stats';\n}\n\nreturn [{ json: {\n  platform: 'line',\n  replyToken,\n  userId,\n  intent,\n  text,\n  lat,\n  lng,\n  messageId: msg.id || null\n} }];"
+      },
+      "id": "parse-line",
+      "name": "Parse Intent",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [460, 400]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            { "conditions": { "options": { "caseSensitive": true }, "conditions": [ { "leftValue": "={{$json.intent}}", "rightValue": "image", "operator": { "type": "string", "operation": "equals" } } ] }, "outputKey": "image" },
+            { "conditions": { "options": { "caseSensitive": true }, "conditions": [ { "leftValue": "={{$json.intent}}", "rightValue": "chef", "operator": { "type": "string", "operation": "equals" } } ] }, "outputKey": "chef" },
+            { "conditions": { "options": { "caseSensitive": true }, "conditions": [ { "leftValue": "={{$json.intent}}", "rightValue": "random", "operator": { "type": "string", "operation": "equals" } } ] }, "outputKey": "random" },
+            { "conditions": { "options": { "caseSensitive": true }, "conditions": [ { "leftValue": "={{$json.intent}}", "rightValue": "stats", "operator": { "type": "string", "operation": "equals" } } ] }, "outputKey": "stats" }
+          ]
+        },
+        "fallbackOutput": "extra",
+        "options": {}
+      },
+      "id": "switch-line",
+      "name": "Route by Intent",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [680, 400]
+    },
+    {
+      "parameters": {
+        "url": "=https://api-data.line.me/v2/bot/message/{{$json.messageId}}/content",
+        "options": {},
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [ { "name": "Authorization", "value": "Bearer YOUR_LINE_CHANNEL_ACCESS_TOKEN" } ] }
+      },
+      "id": "line-getimg",
+      "name": "Download Image",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [920, 140]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost/whateat/api/extract_menu.php",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [ { "name": "X-API-Key", "value": "CHANGE_ME_super_secret_key_2026" } ] },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"platform\": \"line\",\n  \"user_id\": \"{{$('Parse Intent').item.json.userId}}\",\n  \"image_base64\": \"{{$binary.data.data}}\",\n  \"mime\": \"image/jpeg\",\n  \"auto_log\": true\n}",
+        "options": {}
+      },
+      "id": "call-extract",
+      "name": "API: extract_menu",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1140, 140]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost/whateat/api/chef.php",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [ { "name": "X-API-Key", "value": "CHANGE_ME_super_secret_key_2026" } ] },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"menu_name\": \"{{$json.text}}\",\n  \"platform\": \"line\",\n  \"user_id\": \"{{$json.userId}}\"\n}",
+        "options": {}
+      },
+      "id": "call-chef",
+      "name": "API: chef",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [920, 320]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost/whateat/api/random.php",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [ { "name": "X-API-Key", "value": "CHANGE_ME_super_secret_key_2026" } ] },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"platform\": \"line\",\n  \"user_id\": \"{{$json.userId}}\",\n  \"lat\": {{$json.lat || 'null'}},\n  \"lng\": {{$json.lng || 'null'}}\n}",
+        "options": {}
+      },
+      "id": "call-random",
+      "name": "API: random",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [920, 470]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost/whateat/api/stats.php",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [ { "name": "X-API-Key", "value": "CHANGE_ME_super_secret_key_2026" } ] },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"platform\": \"line\",\n  \"user_id\": \"{{$json.userId}}\"\n}",
+        "options": {}
+      },
+      "id": "call-stats",
+      "name": "API: stats",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [920, 620]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost/whateat/api/log_meal.php",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [ { "name": "X-API-Key", "value": "CHANGE_ME_super_secret_key_2026" } ] },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"platform\": \"line\",\n  \"user_id\": \"{{$json.userId}}\",\n  \"menu_name\": \"{{$json.text}}\"\n}",
+        "options": {}
+      },
+      "id": "call-log",
+      "name": "API: log_meal",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [920, 770]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.line.me/v2/bot/message/reply",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [
+          { "name": "Authorization", "value": "Bearer YOUR_LINE_CHANNEL_ACCESS_TOKEN" },
+          { "name": "Content-Type", "value": "application/json" }
+        ] },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"replyToken\": \"{{$('Parse Intent').item.json.replyToken}}\",\n  \"messages\": {{ $json.flex ? JSON.stringify([{type:'text',text:($json.reply||'รับทราบ!').split('\\n\\n🏆')[0]}, $json.flex]) : JSON.stringify([{type:'text',text:$json.reply || 'รับทราบ!'}]) }}\n}",
+        "options": {}
+      },
+      "id": "line-reply",
+      "name": "LINE Reply",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1380, 400]
+    },
+    {
+      "parameters": { "respondWith": "text", "responseBody": "OK", "options": {} },
+      "id": "respond-line",
+      "name": "200 OK",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [1600, 400]
+    }
+  ],
+  "connections": {
+    "LINE Webhook":   { "main": [[{ "node": "Parse Intent", "type": "main", "index": 0 }]] },
+    "Parse Intent":   { "main": [[{ "node": "Route by Intent", "type": "main", "index": 0 }]] },
+    "Route by Intent":{ "main": [
+      [{ "node": "Download Image", "type": "main", "index": 0 }],
+      [{ "node": "API: chef", "type": "main", "index": 0 }],
+      [{ "node": "API: random", "type": "main", "index": 0 }],
+      [{ "node": "API: stats", "type": "main", "index": 0 }],
+      [{ "node": "API: log_meal", "type": "main", "index": 0 }]
+    ] },
+    "Download Image": { "main": [[{ "node": "API: extract_menu", "type": "main", "index": 0 }]] },
+    "API: extract_menu": { "main": [[{ "node": "LINE Reply", "type": "main", "index": 0 }]] },
+    "API: chef":      { "main": [[{ "node": "LINE Reply", "type": "main", "index": 0 }]] },
+    "API: random":    { "main": [[{ "node": "LINE Reply", "type": "main", "index": 0 }]] },
+    "API: stats":     { "main": [[{ "node": "LINE Reply", "type": "main", "index": 0 }]] },
+    "API: log_meal":  { "main": [[{ "node": "LINE Reply", "type": "main", "index": 0 }]] },
+    "LINE Reply":     { "main": [[{ "node": "200 OK", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" }
+}

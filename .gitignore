@@ -1,0 +1,24 @@
+# ความลับ / ค่าที่ตั้งผ่านเว็บ — ห้าม commit
+config/settings.local.php
+
+# log ฝั่งเซิร์ฟเวอร์
+logs/*.log
+
+# ไฟล์ชั่วคราว / ทดสอบ
+_*.php
+_*.txt
+_*.html
+_*.csv
+*.bak
+
+# รูป Rich Menu ที่ export ออกมา
+n8n/richmenu/rich-menu.png
+n8n/richmenu/rich-menu.jpg
+
+# ของ OS / editor
+Thumbs.db
+.DS_Store
+.vscode/
+.idea/
+v2.txt
+v3.txt

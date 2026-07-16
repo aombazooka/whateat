@@ -1,0 +1,361 @@
+{
+    "ok": true,
+    "data": [
+        {
+            "name": "ก๋วยเตี๋ยว",
+            "category": "เส้น",
+            "food_type": "main",
+            "eaten": 5
+        }
+    ],
+    "restaurants": [
+        {
+            "name": "ก๋วยเตี๋ยวเรือ พี่ใหญ่",
+            "rating": 4.6,
+            "reviews": 820,
+            "distance_km": 0.4,
+            "address": "ถ.ตลาดใหม่ สุราษฎร์ธานี",
+            "maps_url": "https:\/\/maps.google.com\/?cid=123"
+        },
+        {
+            "name": "ก๋วยเตี๋ยวหมูตุ๋น เจ๊หมวย",
+            "rating": 4.4,
+            "reviews": 356,
+            "distance_km": 0.9,
+            "address": "ซ.การช่าง",
+            "maps_url": "https:\/\/maps.google.com\/?cid=456"
+        },
+        {
+            "name": "เรือทอง ก๋วยเตี๋ยว",
+            "rating": 4.3,
+            "reviews": 210,
+            "distance_km": 1.2,
+            "address": "ถ.หน้าเมือง",
+            "maps_url": "https:\/\/maps.google.com\/?cid=789"
+        }
+    ],
+    "grab_url": "https:\/\/food.grab.com\/th\/th\/restaurants?search=%E0%B8%81%E0%B9%8B%E0%B8%A7%E0%B8%A2%E0%B9%80%E0%B8%95%E0%B8%B5%E0%B9%8B%E0%B8%A2%E0%B8%A7",
+    "flex": {
+        "type": "flex",
+        "altText": "ร้านก๋วยเตี๋ยวแนะนำใกล้คุณ 🍽️",
+        "contents": {
+            "type": "carousel",
+            "contents": [
+                {
+                    "type": "bubble",
+                    "size": "kilo",
+                    "header": {
+                        "type": "box",
+                        "layout": "vertical",
+                        "paddingAll": "lg",
+                        "backgroundColor": "#1F1810",
+                        "contents": [
+                            {
+                                "type": "text",
+                                "text": "🍽️ ก๋วยเตี๋ยว",
+                                "color": "#D9B15A",
+                                "size": "sm",
+                                "weight": "bold"
+                            },
+                            {
+                                "type": "text",
+                                "text": "ก๋วยเตี๋ยวเรือ พี่ใหญ่",
+                                "color": "#FFFFFF",
+                                "size": "lg",
+                                "weight": "bold",
+                                "wrap": true
+                            }
+                        ]
+                    },
+                    "body": {
+                        "type": "box",
+                        "layout": "vertical",
+                        "spacing": "sm",
+                        "contents": [
+                            {
+                                "type": "box",
+                                "layout": "baseline",
+                                "contents": [
+                                    {
+                                        "type": "text",
+                                        "text": "⭐ 4.6",
+                                        "size": "sm",
+                                        "color": "#E8CD8F",
+                                        "flex": 0
+                                    },
+                                    {
+                                        "type": "text",
+                                        "text": "(820 รีวิว)",
+                                        "size": "sm",
+                                        "color": "#999999",
+                                        "margin": "sm"
+                                    }
+                                ]
+                            },
+                            {
+                                "type": "box",
+                                "layout": "baseline",
+                                "contents": [
+                                    {
+                                        "type": "text",
+                                        "text": "📍 0.4 กม.",
+                                        "size": "sm",
+                                        "color": "#AAAAAA",
+                                        "flex": 0
+                                    }
+                                ]
+                            },
+                            {
+                                "type": "text",
+                                "text": "ถ.ตลาดใหม่ สุราษฎร์ธานี",
+                                "size": "xxs",
+                                "color": "#888888",
+                                "wrap": true,
+                                "maxLines": 2
+                            }
+                        ]
+                    },
+                    "footer": {
+                        "type": "box",
+                        "layout": "vertical",
+                        "spacing": "sm",
+                        "contents": [
+                            {
+                                "type": "button",
+                                "style": "primary",
+                                "color": "#D9B15A",
+                                "height": "sm",
+                                "action": {
+                                    "type": "uri",
+                                    "label": "🗺️ ดูแผนที่",
+                                    "uri": "https:\/\/maps.google.com\/?cid=123"
+                                }
+                            },
+                            {
+                                "type": "button",
+                                "style": "secondary",
+                                "height": "sm",
+                                "action": {
+                                    "type": "uri",
+                                    "label": "🛵 สั่ง GrabFood",
+                                    "uri": "https:\/\/food.grab.com\/th\/th\/restaurants?search=%E0%B8%81%E0%B9%8B%E0%B8%A7%E0%B8%A2%E0%B9%80%E0%B8%95%E0%B8%B5%E0%B9%8B%E0%B8%A2%E0%B8%A7"
+                                }
+                            }
+                        ]
+                    }
+                },
+                {
+                    "type": "bubble",
+                    "size": "kilo",
+                    "header": {
+                        "type": "box",
+                        "layout": "vertical",
+                        "paddingAll": "lg",
+                        "backgroundColor": "#1F1810",
+                        "contents": [
+                            {
+                                "type": "text",
+                                "text": "🍽️ ก๋วยเตี๋ยว",
+                                "color": "#D9B15A",
+                                "size": "sm",
+                                "weight": "bold"
+                            },
+                            {
+                                "type": "text",
+                                "text": "ก๋วยเตี๋ยวหมูตุ๋น เจ๊หมวย",
+                                "color": "#FFFFFF",
+                                "size": "lg",
+                                "weight": "bold",
+                                "wrap": true
+                            }
+                        ]
+                    },
+                    "body": {
+                        "type": "box",
+                        "layout": "vertical",
+                        "spacing": "sm",
+                        "contents": [
+                            {
+                                "type": "box",
+                                "layout": "baseline",
+                                "contents": [
+                                    {
+                                        "type": "text",
+                                        "text": "⭐ 4.4",
+                                        "size": "sm",
+                                        "color": "#E8CD8F",
+                                        "flex": 0
+                                    },
+                                    {
+                                        "type": "text",
+                                        "text": "(356 รีวิว)",
+                                        "size": "sm",
+                                        "color": "#999999",
+                                        "margin": "sm"
+                                    }
+                                ]
+                            },
+                            {
+                                "type": "box",
+                                "layout": "baseline",
+                                "contents": [
+                                    {
+                                        "type": "text",
+                                        "text": "📍 0.9 กม.",
+                                        "size": "sm",
+                                        "color": "#AAAAAA",
+                                        "flex": 0
+                                    }
+                                ]
+                            },
+                            {
+                                "type": "text",
+                                "text": "ซ.การช่าง",
+                                "size": "xxs",
+                                "color": "#888888",
+                                "wrap": true,
+                                "maxLines": 2
+                            }
+                        ]
+                    },
+                    "footer": {
+                        "type": "box",
+                        "layout": "vertical",
+                        "spacing": "sm",
+                        "contents": [
+                            {
+                                "type": "button",
+                                "style": "primary",
+                                "color": "#D9B15A",
+                                "height": "sm",
+                                "action": {
+                                    "type": "uri",
+                                    "label": "🗺️ ดูแผนที่",
+                                    "uri": "https:\/\/maps.google.com\/?cid=456"
+                                }
+                            },
+                            {
+                                "type": "button",
+                                "style": "secondary",
+                                "height": "sm",
+                                "action": {
+                                    "type": "uri",
+                                    "label": "🛵 สั่ง GrabFood",
+                                    "uri": "https:\/\/food.grab.com\/th\/th\/restaurants?search=%E0%B8%81%E0%B9%8B%E0%B8%A7%E0%B8%A2%E0%B9%80%E0%B8%95%E0%B8%B5%E0%B9%8B%E0%B8%A2%E0%B8%A7"
+                                }
+                            }
+                        ]
+                    }
+                },
+                {
+                    "type": "bubble",
+                    "size": "kilo",
+                    "header": {
+                        "type": "box",
+                        "layout": "vertical",
+                        "paddingAll": "lg",
+                        "backgroundColor": "#1F1810",
+                        "contents": [
+                            {
+                                "type": "text",
+                                "text": "🍽️ ก๋วยเตี๋ยว",
+                                "color": "#D9B15A",
+                                "size": "sm",
+                                "weight": "bold"
+                            },
+                            {
+                                "type": "text",
+                                "text": "เรือทอง ก๋วยเตี๋ยว",
+                                "color": "#FFFFFF",
+                                "size": "lg",
+                                "weight": "bold",
+                                "wrap": true
+                            }
+                        ]
+                    },
+                    "body": {
+                        "type": "box",
+                        "layout": "vertical",
+                        "spacing": "sm",
+                        "contents": [
+                            {
+                                "type": "box",
+                                "layout": "baseline",
+                                "contents": [
+                                    {
+                                        "type": "text",
+                                        "text": "⭐ 4.3",
+                                        "size": "sm",
+                                        "color": "#E8CD8F",
+                                        "flex": 0
+                                    },
+                                    {
+                                        "type": "text",
+                                        "text": "(210 รีวิว)",
+                                        "size": "sm",
+                                        "color": "#999999",
+                                        "margin": "sm"
+                                    }
+                                ]
+                            },
+                            {
+                                "type": "box",
+                                "layout": "baseline",
+                                "contents": [
+                                    {
+                                        "type": "text",
+                                        "text": "📍 1.2 กม.",
+                                        "size": "sm",
+                                        "color": "#AAAAAA",
+                                        "flex": 0
+                                    }
+                                ]
+                            },
+                            {
+                                "type": "text",
+                                "text": "ถ.หน้าเมือง",
+                                "size": "xxs",
+                                "color": "#888888",
+                                "wrap": true,
+                                "maxLines": 2
+                            }
+                        ]
+                    },
+                    "footer": {
+                        "type": "box",
+                        "layout": "vertical",
+                        "spacing": "sm",
+                        "contents": [
+                            {
+                                "type": "button",
+                                "style": "primary",
+                                "color": "#D9B15A",
+                                "height": "sm",
+                                "action": {
+                                    "type": "uri",
+                                    "label": "🗺️ ดูแผนที่",
+                                    "uri": "https:\/\/maps.google.com\/?cid=789"
+                                }
+                            },
+                            {
+                                "type": "button",
+                                "style": "secondary",
+                                "height": "sm",
+                                "action": {
+                                    "type": "uri",
+                                    "label": "🛵 สั่ง GrabFood",
+                                    "uri": "https:\/\/food.grab.com\/th\/th\/restaurants?search=%E0%B8%81%E0%B9%8B%E0%B8%A7%E0%B8%A2%E0%B9%80%E0%B8%95%E0%B8%B5%E0%B9%8B%E0%B8%A2%E0%B8%A7"
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        }
+    },
+    "location_used": {
+        "lat": 9.1382,
+        "lng": 99.3215
+    },
+    "reply": "🎲 มื้อนี้ลองเมนูนี้ดูไหม?\n\n🍽️ ก๋วยเตี๋ยว"
+}

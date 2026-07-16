@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<title>WhatEat · สร้างรูป Rich Menu (2500×1686)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Prompt:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Prompt',sans-serif;background:#0d0b07;color:#f4ecdc;
+  min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:30px 16px 60px}
+h1{font-family:'Playfair Display',serif;font-size:26px;
+  background:linear-gradient(120deg,#fff,#e8cd8f 45%,#a8842f);
+  -webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:6px}
+p{color:#a99b80;font-size:14px;font-weight:300;margin-bottom:22px;text-align:center;max-width:560px}
+.preview{width:100%;max-width:760px;border-radius:16px;overflow:hidden;
+  border:1px solid rgba(217,177,90,.25);box-shadow:0 24px 50px -24px rgba(0,0,0,.9)}
+canvas{width:100%;display:block}
+.bar{display:flex;gap:12px;margin-top:24px;flex-wrap:wrap;justify-content:center}
+button{font-family:'Prompt';font-weight:500;font-size:15px;color:#1a140a;cursor:pointer;
+  background:linear-gradient(120deg,#e8cd8f,#d9b15a);border:none;border-radius:12px;
+  padding:14px 26px;transition:.2s;box-shadow:0 10px 24px -10px rgba(217,177,90,.7)}
+button:hover{transform:translateY(-1px)}
+button.ghost{background:transparent;color:#f4ecdc;border:1px solid rgba(217,177,90,.3);box-shadow:none}
+.note{color:#6f6650;font-size:12px;margin-top:18px;text-align:center;max-width:560px;line-height:1.7}
+</style>
+</head>
+<body>
+  <h1>🎨 สร้างรูป Rich Menu</h1>
+  <p>หน้านี้วาดรูป Rich Menu ขนาดมาตรฐาน LINE <b>2500×1686 px</b> ให้อัตโนมัติ
+     กดปุ่มดาวน์โหลดเพื่อบันทึกเป็นไฟล์ แล้วนำไปอัปโหลดผ่าน <code>setup.php</code> หรือ LINE Manager</p>
+
+  <div class="preview"><canvas id="cv" width="2500" height="1686"></canvas></div>
+
+  <div class="bar">
+    <button onclick="dl('png')">⬇️ ดาวน์โหลด PNG</button>
+    <button class="ghost" onclick="dl('jpeg')">⬇️ ดาวน์โหลด JPG (ไฟล์เล็กกว่า)</button>
+  </div>
+  <div class="note">
+    💡 LINE จำกัดขนาดไฟล์ Rich Menu ไม่เกิน 1 MB — ถ้า PNG ใหญ่เกิน ให้ใช้ JPG แทน<br>
+    ปุ่มทั้ง 6 ตรงกับพิกัดใน <code>richmenu.json</code> พอดี (2 แถว × 3 ช่อง)
+  </div>
+
+<script>
+const tiles = [
+  { ico:'🎲', title:'สุ่มเมนู',      sub:'มื้อนี้กินอะไรดี' },
+  { ico:'📊', title:'สถิติของฉัน',   sub:'สรุปการกิน'      },
+  { ico:'👨‍🍳', title:'ขอสูตรอาหาร',  sub:'เชฟส่วนตัว AI'   },
+  { ico:'📸', title:'ส่งรูปอาหาร',    sub:'ถ่าย/เลือกรูป'   },
+  { ico:'📝', title:'บันทึกเมนู',     sub:'พิมพ์ชื่อเมนู'    },
+  { ico:'🖥️', title:'แดชบอร์ด',      sub:'ดูบนเว็บ'         },
+];
+
+function draw(){
+  const cv = document.getElementById('cv'), x = cv.getContext('2d');
+  const W = 2500, H = 1686, cols = 3, rows = 2;
+  const cw = W / cols, ch = H / rows;
+
+  // พื้นหลังไล่เฉดดำ-น้ำตาลเข้ม
+  const bg = x.createLinearGradient(0, 0, W, H);
+  bg.addColorStop(0, '#100c06'); bg.addColorStop(.5, '#171109'); bg.addColorStop(1, '#0d0b07');
+  x.fillStyle = bg; x.fillRect(0, 0, W, H);
+
+  // แสงทองมุมบน
+  const glow = x.createRadialGradient(W*0.8, -100, 100, W*0.8, -100, 1400);
+  glow.addColorStop(0, 'rgba(217,177,90,0.16)'); glow.addColorStop(1, 'rgba(217,177,90,0)');
+  x.fillStyle = glow; x.fillRect(0, 0, W, H);
+
+  tiles.forEach((t, i) => {
+    const cx = (i % cols) * cw, cy = Math.floor(i / cols) * ch;
+    const pad = 26;
+    const rx = cx + pad, ry = cy + pad, rw = cw - pad*2, rh = ch - pad*2;
+
+    // การ์ดแก้ว
+    roundRect(x, rx, ry, rw, rh, 40);
+    const card = x.createLinearGradient(rx, ry, rx, ry+rh);
+    card.addColorStop(0, 'rgba(48,40,26,0.65)'); card.addColorStop(1, 'rgba(28,23,14,0.55)');
+    x.fillStyle = card; x.fill();
+    x.lineWidth = 2; x.strokeStyle = 'rgba(217,177,90,0.30)'; x.stroke();
+
+    // เส้นทองด้านบนการ์ด
+    const ln = x.createLinearGradient(rx, 0, rx+rw, 0);
+    ln.addColorStop(0,'rgba(217,177,90,0)'); ln.addColorStop(.5,'rgba(217,177,90,.8)'); ln.addColorStop(1,'rgba(217,177,90,0)');
+    x.fillStyle = ln; roundRect(x, rx+30, ry+2, rw-60, 3, 2); x.fill();
+
+    const mx = cx + cw/2;
+    // ไอคอน
+    x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.font = '170px "Segoe UI Emoji","Apple Color Emoji",sans-serif';
+    x.fillText(t.ico, mx, cy + ch*0.40);
+
+    // หัวข้อ (ทอง)
+    x.font = '600 64px Prompt, sans-serif';
+    const grad = x.createLinearGradient(mx-200, 0, mx+200, 0);
+    grad.addColorStop(0, '#f3e6c4'); grad.addColorStop(1, '#d9b15a');
+    x.fillStyle = grad;
+    x.fillText(t.title, mx, cy + ch*0.66);
+
+    // คำอธิบาย
+    x.font = '300 34px Prompt, sans-serif';
+    x.fillStyle = 'rgba(200,185,155,0.75)';
+    x.fillText(t.sub, mx, cy + ch*0.78);
+  });
+
+  // โลโก้กลางจาง ๆ (เส้นแบ่งไม่จำเป็น)
+  x.font = '300 30px Prompt, sans-serif';
+  x.fillStyle = 'rgba(217,177,90,0.25)';
+  x.textAlign = 'right';
+  x.fillText('WhatEat · Personal Food Assistant', W-40, H-30);
+}
+
+function roundRect(x, rx, ry, w, h, r){
+  x.beginPath();
+  x.moveTo(rx+r, ry);
+  x.arcTo(rx+w, ry, rx+w, ry+h, r);
+  x.arcTo(rx+w, ry+h, rx, ry+h, r);
+  x.arcTo(rx, ry+h, rx, ry, r);
+  x.arcTo(rx, ry, rx+w, ry, r);
+  x.closePath();
+}
+
+function dl(type){
+  const cv = document.getElementById('cv');
+  const mime = type === 'jpeg' ? 'image/jpeg' : 'image/png';
+  const a = document.createElement('a');
+  a.download = 'rich-menu.' + (type === 'jpeg' ? 'jpg' : 'png');
+  a.href = cv.toDataURL(mime, 0.92);
+  a.click();
+}
+
+// รอฟอนต์ไทยโหลดก่อนค่อยวาด เพื่อให้ตัวอักษรคมชัด
+(document.fonts ? document.fonts.ready : Promise.resolve()).then(() => {
+  // โหลด weight ที่ใช้ให้แน่ใจ
+  Promise.all([
+    document.fonts.load('600 64px Prompt'),
+    document.fonts.load('300 34px Prompt'),
+  ]).catch(()=>{}).finally(draw);
+});
+</script>
+</body>
+</html>

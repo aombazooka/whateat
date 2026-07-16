@@ -1,0 +1,166 @@
+{
+  "name": "WhatEat - Telegram",
+  "nodes": [
+    {
+      "parameters": { "updates": ["message"], "additionalFields": {} },
+      "id": "tg-trigger",
+      "name": "Telegram Trigger",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.1,
+      "position": [240, 400],
+      "credentials": { "telegramApi": { "id": "1", "name": "WhatEat Bot" } }
+    },
+    {
+      "parameters": {
+        "jsCode": "// แกะข้อความ Telegram + แยก intent\nconst m = $input.first().json.message || {};\nconst chatId = m.chat?.id;\nconst userId = String(m.from?.id || chatId);\nconst name = [m.from?.first_name, m.from?.last_name].filter(Boolean).join(' ');\nlet intent = 'log';\nlet text = (m.text || '').trim();\nlet lat = null, lng = null;\n\nif (m.location) {\n  // ส่งตำแหน่งมา -> สุ่มเมนู + แนะนำร้านใกล้ ๆ\n  intent = 'random';\n  lat = m.location.latitude;\n  lng = m.location.longitude;\n} else if (m.photo && m.photo.length) {\n  intent = 'image';\n} else if (text.startsWith('/recipe') || text.startsWith('#ขอสูตร')) {\n  intent = 'chef';\n  text = text.replace('/recipe', '').replace('#ขอสูตร', '').trim();\n} else if (['/random','สุ่มเมนู','สุ่ม','🎲','มื้อนี้กินอะไรดี'].includes(text)) {\n  intent = 'random';\n} else if (['/stats','สถิติ','สรุป','📊'].includes(text)) {\n  intent = 'stats';\n} else if (text.startsWith('/start')) {\n  intent = 'start';\n}\n\n// file_id ของรูปความละเอียดสูงสุด\nconst fileId = m.photo ? m.photo[m.photo.length - 1].file_id : null;\n\nreturn [{ json: { platform: 'telegram', chatId, userId, name, intent, text, lat, lng, fileId } }];"
+      },
+      "id": "tg-parse",
+      "name": "Parse Intent",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [460, 400]
+    },
+    {
+      "parameters": {
+        "rules": { "values": [
+          { "conditions": { "options": { "caseSensitive": true }, "conditions": [ { "leftValue": "={{$json.intent}}", "rightValue": "image", "operator": { "type": "string", "operation": "equals" } } ] }, "outputKey": "image" },
+          { "conditions": { "options": { "caseSensitive": true }, "conditions": [ { "leftValue": "={{$json.intent}}", "rightValue": "chef", "operator": { "type": "string", "operation": "equals" } } ] }, "outputKey": "chef" },
+          { "conditions": { "options": { "caseSensitive": true }, "conditions": [ { "leftValue": "={{$json.intent}}", "rightValue": "random", "operator": { "type": "string", "operation": "equals" } } ] }, "outputKey": "random" },
+          { "conditions": { "options": { "caseSensitive": true }, "conditions": [ { "leftValue": "={{$json.intent}}", "rightValue": "stats", "operator": { "type": "string", "operation": "equals" } } ] }, "outputKey": "stats" }
+        ] },
+        "fallbackOutput": "extra",
+        "options": {}
+      },
+      "id": "tg-switch",
+      "name": "Route by Intent",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [680, 400]
+    },
+    {
+      "parameters": { "resource": "file", "fileId": "={{$json.fileId}}" },
+      "id": "tg-getfile",
+      "name": "Get Image File",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [920, 140],
+      "credentials": { "telegramApi": { "id": "1", "name": "WhatEat Bot" } }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost/whateat/api/extract_menu.php",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [ { "name": "X-API-Key", "value": "CHANGE_ME_super_secret_key_2026" } ] },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"platform\": \"telegram\",\n  \"user_id\": \"{{$('Parse Intent').item.json.userId}}\",\n  \"display_name\": \"{{$('Parse Intent').item.json.name}}\",\n  \"image_base64\": \"{{$binary.data.data}}\",\n  \"mime\": \"image/jpeg\",\n  \"auto_log\": true\n}",
+        "options": {}
+      },
+      "id": "tg-extract",
+      "name": "API: extract_menu",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1140, 140]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost/whateat/api/chef.php",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [ { "name": "X-API-Key", "value": "CHANGE_ME_super_secret_key_2026" } ] },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"menu_name\": \"{{$json.text}}\",\n  \"platform\": \"telegram\",\n  \"user_id\": \"{{$json.userId}}\",\n  \"display_name\": \"{{$json.name}}\"\n}",
+        "options": {}
+      },
+      "id": "tg-chef",
+      "name": "API: chef",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [920, 320]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost/whateat/api/random.php",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [ { "name": "X-API-Key", "value": "CHANGE_ME_super_secret_key_2026" } ] },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"platform\": \"telegram\",\n  \"user_id\": \"{{$json.userId}}\",\n  \"display_name\": \"{{$json.name}}\",\n  \"lat\": {{$json.lat || 'null'}},\n  \"lng\": {{$json.lng || 'null'}}\n}",
+        "options": {}
+      },
+      "id": "tg-random",
+      "name": "API: random",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [920, 470]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost/whateat/api/stats.php",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [ { "name": "X-API-Key", "value": "CHANGE_ME_super_secret_key_2026" } ] },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"platform\": \"telegram\",\n  \"user_id\": \"{{$json.userId}}\",\n  \"display_name\": \"{{$json.name}}\"\n}",
+        "options": {}
+      },
+      "id": "tg-stats",
+      "name": "API: stats",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [920, 620]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost/whateat/api/log_meal.php",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [ { "name": "X-API-Key", "value": "CHANGE_ME_super_secret_key_2026" } ] },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"platform\": \"telegram\",\n  \"user_id\": \"{{$json.userId}}\",\n  \"display_name\": \"{{$json.name}}\",\n  \"menu_name\": \"{{$json.text}}\"\n}",
+        "options": {}
+      },
+      "id": "tg-log",
+      "name": "API: log_meal",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [920, 770]
+    },
+    {
+      "parameters": {
+        "chatId": "={{$('Parse Intent').item.json.chatId}}",
+        "text": "={{$json.reply || 'รับทราบ!'}}",
+        "additionalFields": {}
+      },
+      "id": "tg-reply",
+      "name": "Telegram Reply",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [1380, 400],
+      "credentials": { "telegramApi": { "id": "1", "name": "WhatEat Bot" } }
+    }
+  ],
+  "connections": {
+    "Telegram Trigger": { "main": [[{ "node": "Parse Intent", "type": "main", "index": 0 }]] },
+    "Parse Intent":     { "main": [[{ "node": "Route by Intent", "type": "main", "index": 0 }]] },
+    "Route by Intent":  { "main": [
+      [{ "node": "Get Image File", "type": "main", "index": 0 }],
+      [{ "node": "API: chef", "type": "main", "index": 0 }],
+      [{ "node": "API: random", "type": "main", "index": 0 }],
+      [{ "node": "API: stats", "type": "main", "index": 0 }],
+      [{ "node": "API: log_meal", "type": "main", "index": 0 }]
+    ] },
+    "Get Image File":   { "main": [[{ "node": "API: extract_menu", "type": "main", "index": 0 }]] },
+    "API: extract_menu":{ "main": [[{ "node": "Telegram Reply", "type": "main", "index": 0 }]] },
+    "API: chef":        { "main": [[{ "node": "Telegram Reply", "type": "main", "index": 0 }]] },
+    "API: random":      { "main": [[{ "node": "Telegram Reply", "type": "main", "index": 0 }]] },
+    "API: stats":       { "main": [[{ "node": "Telegram Reply", "type": "main", "index": 0 }]] },
+    "API: log_meal":    { "main": [[{ "node": "Telegram Reply", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" }
+}

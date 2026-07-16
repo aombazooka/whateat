@@ -1,0 +1,9 @@
+# ปฏิเสธการเข้าถึงโฟลเดอร์ config ผ่านเว็บทั้งหมด
+# (ไฟล์เหล่านี้ถูก include โดย PHP เท่านั้น ไม่ควรเปิดให้เรียกตรง ๆ)
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+</IfModule>

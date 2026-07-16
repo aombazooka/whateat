@@ -1,0 +1,51 @@
+/* ============================================================
+   WhatEat · ธีมกลาง (Central Theme) + ธีมสว่าง (Light Theme)
+   ------------------------------------------------------------
+   สีทั้งหมดถูกนิยามเป็นตัวแปรที่ไฟล์นี้ที่เดียว (เดิมซ้ำใน 9 หน้า)
+   • ธีมมืด = ค่าเริ่มต้น (:root) — ค่าเท่าเดิมทุกประการ
+   • ธีมสว่าง = :root[data-theme="light"] (assets/theme.js เป็นตัวสลับ + จำค่า)
+   ทุกหน้า <link rel="stylesheet" href="../assets/theme.css"> ก่อน <style> ของตัวเอง
+   ============================================================ */
+:root{
+  --bg:#0d0b07; --bg2:#15110a; --panel:rgba(34,28,18,.55);
+  --gold:#d9b15a; --gold-soft:#e8cd8f; --gold-deep:#a8842f;
+  --text:#f4ecdc; --muted:#a99b80; --line:rgba(217,177,90,.18);
+  --green:#7fb069; --red:#d98555; --blue:#6fa8d9;
+  /* ข้อความ hint จาง — สว่างกว่า #6f6650 เดิม เพื่อคอนทราสต์ผ่านเกณฑ์ (a11y) */
+  --hint:#8a7d61;
+  /* ไฮไลต์เริ่มต้นของหัวข้อ gradient (ตัวขาว) */
+  --title-hi:#ffffff;
+  /* พื้นของ <option> ใน dropdown */
+  --opt-bg:#1a150d;
+  /* สีตัวอักษรของ badge/สถานะ (ค่าเดิม = โทนอ่อนสำหรับพื้นมืด) */
+  --ok-tx:#a8d196; --warn-tx:#e8a583; --info-tx:#9cc5e8; --pink-tx:#e0a3d4;
+}
+
+/* ===== ธีมสว่าง — ปรับเฉพาะค่าตัวแปร ที่เหลือไหลตามอัตโนมัติ ===== */
+:root[data-theme="light"]{
+  --bg:#f6efe1; --bg2:#ece2ce; --panel:rgba(255,255,255,.74);
+  --gold:#a8842f; --gold-soft:#8a6a1e; --gold-deep:#6b4f14;
+  --text:#2c2418; --muted:#6f6448; --line:rgba(168,132,47,.32);
+  --green:#4f7d38; --red:#b0532a; --blue:#3d6f9e;
+  --hint:#7a6f56;
+  --title-hi:#7a5c16;
+  --opt-bg:#ffffff;
+  --ok-tx:#3f6b28; --warn-tx:#a24d24; --info-tx:#355f8f; --pink-tx:#8f4a7e;
+}
+
+/* --- โฟกัสด้วยคีย์บอร์ดให้เห็นชัด (a11y / ใช้งานง่ายด้วยคีย์บอร์ด) --- */
+:focus-visible{
+  outline:2px solid var(--gold-soft);
+  outline-offset:2px;
+  border-radius:6px;
+}
+
+/* --- เคารพผู้ที่ตั้งค่า "ลดการเคลื่อนไหว" ในระบบ (a11y) --- */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{
+    animation-duration:.001ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:.001ms !important;
+    scroll-behavior:auto !important;
+  }
+}

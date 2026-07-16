@@ -1,0 +1,15 @@
+{
+  "name": "WhatEat — ผู้ช่วยอาหารส่วนตัว",
+  "short_name": "WhatEat",
+  "description": "บันทึกการกิน สุ่มเมนู ดูสถิติ ขอสูตรอาหาร และแนะนำร้านใกล้คุณ",
+  "lang": "th",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0d0b07",
+  "theme_color": "#0d0b07",
+  "icons": [
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
